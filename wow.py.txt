@@ -1,0 +1,52 @@
+import streamlit as st
+import numpy as np
+import math
+
+# 1. Page Configuration (This helps Google index your site)
+st.set_page_config(
+    page_title="LogicProb: AI Probability Assistant",
+    page_icon="🔮",
+    layout="centered"
+)
+
+# 2. The Physics & Math Engine
+def calculate_probability(effort, complexity, skill):
+    """
+    Uses the Sigmoid Function: P(x) = 1 / (1 + e^-z)
+    where z is a linear combination of inputs.
+    """
+    # Weights for each logic factor
+    # In Physics/Math, we call these coefficients
+    z = (0.5 * effort) - (0.3 * complexity) + (0.4 * skill) - 2.0
+    
+    # The Sigmoid formula
+    probability = 1 / (1 + math.exp(-z))
+    return probability
+
+# 3. The User Interface
+st.title("🔮 LogicProb Assistant")
+st.write("Determine the probability of success using mathematical logic.")
+
+st.sidebar.header("Input Variables")
+effort = st.sidebar.slider("Effort Level (1-10)", 1, 10, 5)
+complexity = st.sidebar.slider("Task Complexity (1-10)", 1, 10, 5)
+skill = st.sidebar.slider("Your Skill Level (1-10)", 1, 10, 5)
+
+if st.button("Calculate Probability"):
+    prob = calculate_probability(effort, complexity, skill)
+    percentage = prob * 100
+    
+    # Visual Output
+    st.metric(label="Probability of Success", value=f"{percentage:.2f}%")
+    
+    if percentage > 70:
+        st.success("High probability! The math is in your favor.")
+    elif percentage > 40:
+        st.warning("Moderate risk detected. Proceed with caution.")
+    else:
+        st.error("Low probability. Consider adjusting your variables.")
+
+    # Show the Math (Perfect for your JEE preparation!)
+    with st.expander("See the Mathematical Logic"):
+        st.latex(r"P(x) = \frac{1}{1 + e^{-z}}")
+        st.write(f"Where your current $z$ value is: **{prob:.4f}**")
